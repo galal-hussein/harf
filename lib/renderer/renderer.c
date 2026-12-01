@@ -1,4 +1,4 @@
-#include "renderer/renderer.h"
+#include "renderer.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -151,13 +151,7 @@ void renderer_free(renderer_t *renderer) {
                 free(renderer->fb->pixels);
                 free(renderer->fb);
         }
-        if (renderer->active_font != NULL) {
-                free(renderer->active_font->regular);
-                free(renderer->active_font->bold);
-                free(renderer->active_font->italic);
-                free(renderer->active_font->bold_italic);
-                free(renderer->active_font);
-        }
+        free(renderer->active_font);
         free(renderer->cursor);
         free(renderer);
 }

@@ -1,9 +1,9 @@
 #ifndef HARF_RENDERER_H
 #define HARF_RENDERER_H
 
-#include <stdint.h>
+#include "fonts.h"
 
-#include "fonts/fonts.h"
+#include <stdint.h>
 
 #define SPACE_CHAR_CODE 32
 

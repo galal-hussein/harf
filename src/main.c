@@ -1,5 +1,5 @@
-#include "fonts/fonts.h"
-#include "renderer/renderer.h"
+#include "fonts.h"
+#include "renderer.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -26,15 +26,14 @@ int main() {
         renderer->cursor = pen;
         renderer->active_font = &noto_sans_12pt;
 
-        char hello_world[] =
-            "hello world, again my name is hussein galal abdelaziz ahmed "
-            "sayed, this "
-            "is harf a custom firmware for ESP32-S3 based ereaders designed "
-            "specifically for DIY pocket ereader on WeAct studio screens";
+        char hello_world[] = "This is Harf. A custom firmware for DIY ereaders "
+                             "based on esp32-s3 and esp32-c3";
 
         draw_text(renderer, hello_world);
 
         render_screen(renderer);
+
+        renderer_free(renderer);
 
         return 0;
 }
