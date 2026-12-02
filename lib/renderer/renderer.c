@@ -5,6 +5,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MIN(a, b)                                                              \
+        ({                                                                     \
+                __typeof__(a) _a = (a);                                        \
+                __typeof__(b) _b = (b);                                        \
+                _a < _b ? _a : _b;                                             \
+        })
+
 static void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         if (fb == NULL) {
                 return;
@@ -93,6 +100,7 @@ void draw_text(renderer_t *renderer, char const *text) {
                 return;
         }
 
+        // TODO: Add focus reading as an option to the text renderer
         uint8_t focus_reading = 0;
         // TODO: check markup language for bold/italic/bold_italic or focus reading
         while (*text != '\0') {
@@ -117,6 +125,44 @@ void draw_text(renderer_t *renderer, char const *text) {
                 }
 
                 ++text;
+        }
+}
+
+//TODO : consider Bresenham's algorithm for drawing slopped lines.
+void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
+               uint16_t y1) {
+        if (renderer == NULL || renderer->fb == NULL) {
+                return;
+        }
+
+        uint16_t width = renderer->fb->width;
+        uint16_t height = renderer->fb->height;
+
+        if (x0 == x1) {
+                // horizontal lines
+                if (y1 < y0) {
+                        uint16_t tmp = y1;
+                        y1 = y0;
+                        y0 = tmp;
+                };
+                uint16_t y_limit = MIN(y1, height);
+                for (uint16_t i = y0; i <= y_limit; i++) {
+                        fb_set_pixel(renderer->fb, x0, i);
+                }
+        } else if (y0 == y1) {
+                // vertical lines
+                if (x1 < x0) {
+                        uint16_t tmp = x1;
+                        x1 = x0;
+                        x0 = tmp;
+                }
+                uint16_t x_limit = MIN(x1, width);
+                for (uint16_t i = x0; i <= x_limit; i++) {
+                        fb_set_pixel(renderer->fb, i, y0);
+                }
+        } else {
+                // not supported
+                return;
         }
 }
 

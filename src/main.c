@@ -19,7 +19,7 @@ int main() {
                             sizeof(uint8_t));
         fb->height = WEACT_3_7_EPAPER_MODULE_HEIGHT;
         fb->width = WEACT_3_7_EPAPER_MODULE_WIDTH;
-        fb->rotation = ROTATION_0;
+        fb->rotation = ROTATION_270;
 
         renderer_t *renderer = malloc(sizeof(renderer_t));
         renderer->fb = fb;
@@ -31,9 +31,10 @@ int main() {
 
         draw_text(renderer, hello_world);
 
-        render_screen(renderer);
+        draw_line(renderer, 0, 208, 240, 208);
+        draw_line(renderer, 0, 209, 250, 209);
 
-        renderer_free(renderer);
+        render_screen(renderer);
 
         return 0;
 }
