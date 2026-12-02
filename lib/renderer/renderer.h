@@ -60,6 +60,15 @@ typedef struct {
 } renderer_t;
 
 /**
+ * @brief fb_set_pixel Sets an individual pixel in the framebuffer.
+ *
+ * @param renderer The renderer_t struct pointer.
+ * @param x The X coordinates of the pixel.
+ * @param y The Y coordinates of the pixel.
+ */
+void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y);
+
+/**
  * @brief renderer_free Frees the renderer struct;
  *
  * @param renderer The Renderer struct pointer.
@@ -82,16 +91,17 @@ void draw_text(renderer_t *renderer, char const *text);
 void render_screen(renderer_t *renderer);
 
 /**
- * @brief draw_line Draws a vertical or horizontal line to the frame buffer
- * between (x0,y0) to (x1,y1).
+ * @brief get_display_width Gets the width of the display based on the orientation.
  *
  * @param renderer The renderer_t struct pointer.
- * @param x0 The X coordinates of the start point of the line.
- * @param y0 The Y coordinates of the start point of the line.
- * @param x1 The X coordinates of the end point of the line.
- * @param y1 The Y coordinates of the end point of the line.
  */
-void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
-               uint16_t y1);
+uint16_t get_display_width(renderer_t *renderer);
+
+/**
+ * @brief get_display_height Gets the height of the display based on the orientation.
+ *
+ * @param renderer The renderer_t struct pointer.
+ */
+uint16_t get_display_height(renderer_t *renderer);
 
 #endif

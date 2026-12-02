@@ -5,15 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MIN(a, b)                                                              \
-        ({                                                                     \
-                __typeof__(a) _a = (a);                                        \
-                __typeof__(b) _b = (b);                                        \
-                _a < _b ? _a : _b;                                             \
-        })
-
-static void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
-        if (fb == NULL) {
+void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
+        if (fb == nullptr) {
                 return;
         }
 
@@ -46,7 +39,7 @@ static void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
 
 static void draw_gylph(renderer_fb_t *fb, renderer_cursor_t *pen,
                        gylph_metrics_t m, const uint8_t *bitmap) {
-        if (fb == NULL || pen == NULL || bitmap == NULL) {
+        if (fb == nullptr || pen == nullptr || bitmap == nullptr) {
                 return;
         }
 
@@ -79,14 +72,8 @@ static uint16_t word_width(char const *text, const gylph_font_t *font) {
 
 static void wrap_buffer(renderer_t *renderer, const char *text,
                         const gylph_font_t *font) {
-        uint8_t rotation = renderer->fb->rotation;
-        uint16_t screen_limit = renderer->fb->width;
-
-        if (rotation == ROTATION_90 || rotation == ROTATION_270) {
-                screen_limit = renderer->fb->height;
-        }
-
-        if (renderer->cursor->x + word_width(text, font) > screen_limit) {
+        if (renderer->cursor->x + word_width(text, font) >
+            get_display_width(renderer)) {
                 // reset the pen x to the start cursor
                 // and increase the pen y with advance y
                 renderer->cursor->x = 10;
@@ -95,8 +82,8 @@ static void wrap_buffer(renderer_t *renderer, const char *text,
 }
 
 void draw_text(renderer_t *renderer, char const *text) {
-        if (renderer == NULL || renderer->fb == NULL ||
-            renderer->cursor == NULL || renderer->active_font == NULL) {
+        if (renderer == nullptr || renderer->fb == nullptr ||
+            renderer->cursor == nullptr || renderer->active_font == nullptr) {
                 return;
         }
 
@@ -128,46 +115,8 @@ void draw_text(renderer_t *renderer, char const *text) {
         }
 }
 
-//TODO : consider Bresenham's algorithm for drawing slopped lines.
-void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
-               uint16_t y1) {
-        if (renderer == NULL || renderer->fb == NULL) {
-                return;
-        }
-
-        uint16_t width = renderer->fb->width;
-        uint16_t height = renderer->fb->height;
-
-        if (x0 == x1) {
-                // horizontal lines
-                if (y1 < y0) {
-                        uint16_t tmp = y1;
-                        y1 = y0;
-                        y0 = tmp;
-                };
-                uint16_t y_limit = MIN(y1, height);
-                for (uint16_t i = y0; i <= y_limit; i++) {
-                        fb_set_pixel(renderer->fb, x0, i);
-                }
-        } else if (y0 == y1) {
-                // vertical lines
-                if (x1 < x0) {
-                        uint16_t tmp = x1;
-                        x1 = x0;
-                        x0 = tmp;
-                }
-                uint16_t x_limit = MIN(x1, width);
-                for (uint16_t i = x0; i <= x_limit; i++) {
-                        fb_set_pixel(renderer->fb, i, y0);
-                }
-        } else {
-                // not supported
-                return;
-        }
-}
-
 void render_screen(renderer_t *renderer) {
-        if (renderer == NULL || renderer->fb == NULL) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
                 return;
         }
 
@@ -175,7 +124,7 @@ void render_screen(renderer_t *renderer) {
 
         // Open a file in writing mode
         fptr = fopen("ereader.pbm", "wb");
-        if (fptr == NULL) {
+        if (fptr == nullptr) {
                 return;
         }
 
@@ -190,14 +139,36 @@ void render_screen(renderer_t *renderer) {
 }
 
 void renderer_free(renderer_t *renderer) {
-        if (renderer == NULL) {
+        if (renderer == nullptr) {
                 return;
         }
-        if (renderer->fb != NULL) {
+        if (renderer->fb != nullptr) {
                 free(renderer->fb->pixels);
                 free(renderer->fb);
         }
         free(renderer->active_font);
         free(renderer->cursor);
         free(renderer);
+}
+
+uint16_t get_display_width(renderer_t *renderer) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                return 0;
+        }
+        if (renderer->fb->rotation == ROTATION_0 ||
+            renderer->fb->rotation == ROTATION_180) {
+                return renderer->fb->width;
+        }
+        return renderer->fb->height;
+}
+
+uint16_t get_display_height(renderer_t *renderer) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                return 0;
+        }
+        if (renderer->fb->rotation == ROTATION_0 ||
+            renderer->fb->rotation == ROTATION_180) {
+                return renderer->fb->height;
+        }
+        return renderer->fb->width;
 }

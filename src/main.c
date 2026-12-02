@@ -1,4 +1,5 @@
 #include "fonts.h"
+#include "geometry.h"
 #include "renderer.h"
 
 #include <stddef.h>
@@ -33,6 +34,8 @@ int main() {
 
         draw_line(renderer, 0, 208, 240, 208);
         draw_line(renderer, 0, 209, 250, 209);
+
+        draw_filled_rectangle(renderer, 20, 250, 70, 40);
 
         render_screen(renderer);
 
