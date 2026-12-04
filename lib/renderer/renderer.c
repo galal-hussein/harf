@@ -5,6 +5,40 @@
 #include <stdlib.h>
 #include <string.h>
 
+//static void fb_set_pixel_orig(renderer_fb_t *fb, uint16_t x, uint16_t y) {
+//        if (fb == nullptr) {
+//                return;
+//        }
+//
+//        uint16_t rx, ry;
+//        switch (fb->rotation) {
+//                case ROTATION_0:
+//                        rx = x;
+//                        ry = y;
+//                        break;
+//                case ROTATION_90:
+//                        rx = fb->width - 1 - y;
+//                        ry = x;
+//                        break;
+//                case ROTATION_180:
+//                        rx = fb->width - 1 - x;
+//                        ry = fb->height - 1 - y;
+//                        break;
+//                case ROTATION_270:
+//                        rx = y;
+//                        ry = fb->height - 1 - x;
+//                default:
+//                        return;
+//        }
+//
+//        if (rx >= fb->width || ry >= fb->height) {
+//                return;
+//        }
+//
+//        uint8_t mask = 0x80 >> (rx % 8);
+//        fb->pixels[(ry * fb->width / 8) + (rx / 8)] |= mask;
+//}
+
 void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         if (fb == nullptr) {
                 return;
@@ -13,7 +47,7 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         uint16_t rx, ry;
         switch (fb->rotation) {
                 case ROTATION_0:
-                        rx = x;
+                        rx = fb->width - 1 - x;
                         ry = y;
                         break;
                 case ROTATION_90:
@@ -21,12 +55,14 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
                         ry = x;
                         break;
                 case ROTATION_180:
-                        rx = fb->width - 1 - x;
+                        rx = x;
                         ry = fb->height - 1 - y;
                         break;
                 case ROTATION_270:
                         rx = y;
                         ry = fb->height - 1 - x;
+                default:
+                        return;
         }
 
         if (rx >= fb->width || ry >= fb->height) {
@@ -128,8 +164,8 @@ void render_screen(renderer_t *renderer) {
                 return;
         }
 
-        fprintf(fptr, "P4\n416 240\n");
-        for (size_t i = 0; i < renderer->fb->height * renderer->fb->width;
+        fprintf(fptr, "P4\n240 416\n");
+        for (size_t i = 0; i < renderer->fb->height * renderer->fb->width / 8;
              i++) {
                 fwrite(&renderer->fb->pixels[i], 1, 1, fptr);
         }
@@ -146,7 +182,6 @@ void renderer_free(renderer_t *renderer) {
                 free(renderer->fb->pixels);
                 free(renderer->fb);
         }
-        free(renderer->active_font);
         free(renderer->cursor);
         free(renderer);
 }

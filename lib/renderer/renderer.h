@@ -56,7 +56,7 @@ typedef struct {
 typedef struct {
         renderer_fb_t *fb;
         renderer_cursor_t *cursor;
-        gylph_font_family_t *active_font;
+        const gylph_font_family_t *active_font;
 } renderer_t;
 
 /**

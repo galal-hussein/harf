@@ -1,4 +1,6 @@
 CompileFlags:
   BuiltinHeaders: QueryDriver
   CompilationDatabase: .
+  Add: [-Wswitch-default, -fsanitize-memory-param-retval]
   Remove: [-mlongcalls, -fstrict-volatile-bitfields, -fno-tree-switch-conversion, -mtext-section-literals]
+
