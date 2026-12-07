@@ -20,7 +20,7 @@ void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
                         y1 = y0;
                         y0 = tmp;
                 };
-                uint16_t y_limit = MIN(y1, get_display_height(renderer) - 1);
+                uint16_t y_limit = G_MIN(y1, get_display_height(renderer) - 1);
                 for (uint16_t i = y0; i <= y_limit; i++) {
                         fb_set_pixel(renderer->fb, x0, i);
                 }
@@ -31,7 +31,7 @@ void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
                         x1 = x0;
                         x0 = tmp;
                 }
-                uint16_t x_limit = MIN(x1, get_display_width(renderer) - 1);
+                uint16_t x_limit = G_MIN(x1, get_display_width(renderer) - 1);
                 for (uint16_t i = x0; i <= x_limit; i++) {
                         fb_set_pixel(renderer->fb, i, y0);
                 }

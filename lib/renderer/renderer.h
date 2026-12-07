@@ -23,12 +23,16 @@ typedef enum : uint8_t {
  * Member width contains the width info of the framebuffer.
  * @var renderer_fb_t::height
  * Member height contains the height info of the framebuffer.
+ * @var renderer_fb_t::buffer_size
+ * Member buffer_size contains the size of the framebuffer.
+ * @var renderer_fb_t::rotation
+ * Member rotation contains the orientation of the buffer display.
  */
 typedef struct {
         uint8_t *pixels;
         uint16_t width, height;
+        uint16_t buffer_size;
         fb_screen_rotation rotation;
-
 } renderer_fb_t;
 
 /** 
@@ -89,6 +93,13 @@ void draw_text(renderer_t *renderer, char const *text);
  * @param renderer The renderer_t struct pointer.
  */
 void render_screen(renderer_t *renderer);
+
+/**
+ * @brief clear_buffer Clears all data buffer.
+ *
+ * @param renderer The renderer_t struct pointer.
+ */
+void clear_buffer(renderer_t *renderer);
 
 /**
  * @brief get_display_width Gets the width of the display based on the orientation.

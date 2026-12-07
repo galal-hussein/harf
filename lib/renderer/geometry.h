@@ -2,7 +2,7 @@
 
 #include <stdint.h>
 
-#define MIN(a, b)                                                              \
+#define G_MIN(a, b)                                                            \
         ({                                                                     \
                 __typeof__(a) _a = (a);                                        \
                 __typeof__(b) _b = (b);                                        \
