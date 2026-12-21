@@ -15,6 +15,13 @@ typedef struct {
 } display_pins_t;
 
 typedef struct {
+        uint8_t front_back;
+        uint8_t front_select;
+        uint8_t front_left;
+        uint8_t front_right;
+} buttons_pins_t;
+
+typedef struct {
         char name[32];
         uint16_t display_width;
         uint16_t display_height;
@@ -23,7 +30,7 @@ typedef struct {
         display_pins_t display_pins;
         uint8_t spi_id;
         uint16_t spi_max_transfer_size;
-        //TODO: sd_pins
+        buttons_pins_t buttons_pins;
 } board_t;
 
 #endif
@@ -45,6 +52,14 @@ constexpr board_t harf_s3 = {
     },
     SPI2_HOST,
     4092,
+    {
+        .front_back = 1,
+        .front_select = 0,
+        .front_left = 21,
+        .front_right = 22,
+
+    },
+
 };
 
 // Seeed XIAO ESP32S3 Board, UC8253 WeAct 3.7 240x416.
@@ -64,6 +79,14 @@ constexpr board_t harf_xiao_s3 = {
     },
     SPI2_HOST,
     4092,
+    {
+        .front_back = 1,
+        .front_select = 0,
+        .front_left = 21,
+        .front_right = 22,
+
+    },
+
 };
 
 // ESP32-C3 SuperMini Board, UC8253 WeAct 3.7 240x416
@@ -83,4 +106,11 @@ constexpr board_t harf_c3 = {
     },
     SPI2_HOST,
     4092,
+    {
+        .front_back = 1,
+        .front_select = 0,
+        .front_left = 21,
+        .front_right = 22,
+
+    },
 };

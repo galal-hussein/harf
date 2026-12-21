@@ -27,18 +27,18 @@ constexpr uint8_t CMD_FORCE_TEMP_SET = 0xE5;
 constexpr uint8_t CMD_VCOM_DC = 0x82;
 
 typedef enum : uint8_t {
-        FULL_DISPLAY,
-        FAST_DISPLAY,
-} uc8253_display_mode;
+        FULL_REFRESH,
+        FAST_REFRESH,
+} uc8253_refresh_mode;
 
 /**
  * @brief UC8253 display initialization sequence, the sequence starts with a quick reset,
  * then sending panel setting command 0x00 along with params, and then CDI command.
  *
- * @param display_mode Decides the display mode settings for the DDX reg.
+ * @param refresh_mode Decides the refresh mode settings for the DDX reg.
  *
  */
-void uc8253_init(uc8253_display_mode display_mode);
+void uc8253_init(uc8253_refresh_mode refresh_mode);
 
 /**
  * @brief UC8253 deep sleep sequence.
@@ -53,23 +53,20 @@ void uc8253_deep_sleep();
 void uc8253_quick_clear_refresh_mode();
 
 /**
- * @brief UC8253 display full image with refresh.
+ * @brief UC8253 display image in either refresh modes.
  *
- * @param fb The frame buffer to display to the screen.
- * @param size The frame buffer size.
- */
-void uc8253_display_full(uint8_t *fb, uint16_t size);
-
-/**
- * @brief UC8253 display full image with refresh.
+ * Sends the old frame to DTM1 and the new one to DTM2, so changed pixels
+ * use the full or fast LUT's tables. That keeps the net drive the same as in a
+ * fast refresh, which keeps the waveforms DC balanced.
  *
- * @param old_fb The old frame buffer to display to the screen.
+ * @param refresh_mode The display refresh mode.
+ * @param old_fb The frame buffer currently on the screen.
  * @param old_size The old frame buffer size.
  * @param fb The frame buffer to display to the screen.
  * @param size The frame buffer size.
  */
-void uc8253_display_fast(uint8_t *old_fb, uint16_t old_size, uint8_t *fb,
-                         uint16_t size);
+void uc8253_display(uc8253_refresh_mode refresh_mode, uint8_t *old_fb,
+                    uint16_t old_size, uint8_t *fb, uint16_t size);
 
 /**
  * @brief UC8253 Trigger refresh
