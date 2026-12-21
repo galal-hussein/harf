@@ -1,5 +1,7 @@
 #include "renderer.h"
 
+#include "fonts.h"
+
 #include <esp_log.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -7,8 +9,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+static constexpr char HARF_LOG_TAG[] = "harf_log_renderer";
+
 void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         if (fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Framebuffer is nil");
                 return;
         }
 
@@ -35,6 +40,8 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         }
 
         if (rx >= fb->width || ry >= fb->height) {
+                ESP_LOGE(HARF_LOG_TAG,
+                         "(%ul) coordinates are out of bounds of framebuffer");
                 return;
         }
 
@@ -42,14 +49,14 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
         fb->pixels[(ry * fb->width / 8) + (rx / 8)] |= mask;
 }
 
-static void draw_gylph(renderer_fb_t *fb, renderer_cursor_t *pen,
+static void draw_gylph(renderer_fb_t *fb, uint16_t x, uint16_t y,
                        gylph_metrics_t m, const uint8_t *bitmap) {
-        if (fb == nullptr || pen == nullptr || bitmap == nullptr) {
+        if (fb == nullptr || bitmap == nullptr) {
                 return;
         }
 
-        int bbox_x = pen->x + m.bearing_x;
-        int bbox_y = pen->y + m.bearing_y;
+        int bbox_x = x + m.bearing_x;
+        int bbox_y = y + m.bearing_y;
 
         for (uint8_t row = 0; row < m.height; row++) {
                 for (uint8_t col = 0; col < m.width; col++) {
@@ -60,9 +67,6 @@ static void draw_gylph(renderer_fb_t *fb, renderer_cursor_t *pen,
                         }
                 }
         }
-
-        // advance the pen position
-        pen->x += m.advance_x;
 }
 
 static uint16_t word_width(char const *text, const gylph_font_t *font) {
@@ -75,45 +79,41 @@ static uint16_t word_width(char const *text, const gylph_font_t *font) {
         return width;
 }
 
-static void wrap_buffer(renderer_t *renderer, const char *text,
-                        const gylph_font_t *font) {
-        if (renderer->cursor->x + word_width(text, font) >
-            get_display_width(renderer)) {
-                // reset the pen x to the start cursor
-                // and increase the pen y with advance y
-                renderer->cursor->x = 10;
-                renderer->cursor->y += font->advance_y;
+uint16_t text_width(char const *text, const gylph_font_t *font) {
+        uint16_t width = 0;
+        const char *iter = text;
+        while (*iter != '\0') {
+                width += font->metrics[*iter - font->start].width;
+                iter++;
         }
+        return width;
 }
 
-void draw_text(renderer_t *renderer, char const *text) {
-        if (renderer == nullptr || renderer->fb == nullptr ||
-            renderer->cursor == nullptr || renderer->active_font == nullptr) {
+void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
+               const gylph_font_t *font) {
+
+        uint16_t cursor_x = x;
+        if (renderer == nullptr || renderer->fb == nullptr || font == nullptr) {
                 return;
         }
 
         // TODO: Add focus reading as an option to the text renderer
-        uint8_t focus_reading = 0;
         // TODO: check markup language for bold/italic/bold_italic or focus reading
         while (*text != '\0') {
-                // default to regular
-                const gylph_font_t *selected_font =
-                    renderer->active_font->regular;
-
-                if (focus_reading < 2) {
-                        selected_font = renderer->active_font->bold;
-                        ++focus_reading;
-                }
-
-                uint16_t gylph_m_index = *text - selected_font->start;
-                draw_gylph(renderer->fb, renderer->cursor,
-                           selected_font->metrics[gylph_m_index],
-                           selected_font->bitmap);
+                uint16_t gylph_m_index = *text - font->start;
+                draw_gylph(renderer->fb, cursor_x, y,
+                           font->metrics[gylph_m_index], font->bitmap);
+                cursor_x += font->metrics[gylph_m_index].advance_x;
 
                 // wrapping
                 if (*text == SPACE_CHAR_CODE) {
-                        focus_reading = 0;
-                        wrap_buffer(renderer, text, selected_font);
+                        if (cursor_x + word_width(text, font) >
+                            get_display_width(renderer)) {
+                                // reset the pen x to the start cursor
+                                // and increase the pen y with advance y
+                                cursor_x = x;
+                                y += font->advance_y;
+                        }
                 }
 
                 ++text;
@@ -156,11 +156,12 @@ void renderer_free(renderer_t *renderer) {
         if (renderer == nullptr) {
                 return;
         }
+
         if (renderer->fb != nullptr) {
                 free(renderer->fb->pixels);
                 free(renderer->fb);
         }
-        free(renderer->cursor);
+
         free(renderer);
 }
 

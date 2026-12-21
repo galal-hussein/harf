@@ -7,6 +7,9 @@
 
 #define SPACE_CHAR_CODE 32
 
+#define RENDERER_CURSOR_X_INIT 10
+#define RENDERER_CURSOR_Y_INIT 24
+
 typedef enum : uint8_t {
         ROTATION_0,
         ROTATION_90,
@@ -36,18 +39,6 @@ typedef struct {
 } renderer_fb_t;
 
 /** 
- * @struct renderer_cursor_t 
- * @brief Pen position struct data.
- * @var renderer_fb_t::x
- * Member x contains the X coordinates of the pen position.
- * @var renderer_fb_t::y
- * Member y contains the Y coordinates of the pen position.
- */
-typedef struct {
-        uint16_t x, y;
-} renderer_cursor_t;
-
-/** 
  * @struct renderer_t
  * @brief Framebuffer struct that holds pixels and buffer info.
  * @var renderer_fb_t::pixels
@@ -59,8 +50,6 @@ typedef struct {
  */
 typedef struct {
         renderer_fb_t *fb;
-        renderer_cursor_t *cursor;
-        const gylph_font_family_t *active_font;
 } renderer_t;
 
 /**
@@ -79,13 +68,18 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y);
  */
 void renderer_free(renderer_t *renderer);
 
+uint16_t text_width(char const *text, const gylph_font_t *font);
 /**
  * @brief draw_text Draws a supplied text to the frame buffer at the pen position.
  *
  * @param renderer The renderer_t struct pointer.
  * @param text The text that will be drawn.
+ * @param font The gylph font to display.
+ * @param x The X coordinates of the starting point of the text.
+ * @param y The Y coordinates of the starting point of the text.
  */
-void draw_text(renderer_t *renderer, char const *text);
+void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
+               const gylph_font_t *font);
 
 /**
  * @brief render_screen Writes the frame buffer to the screen.
