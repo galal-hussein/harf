@@ -3,6 +3,13 @@
 
 #include <stdint.h>
 
+typedef enum : uint8_t {
+        REGULAR_STYLE,
+        BOLD_STYLE,
+        ITALICS_STYLE,
+        BOLD_ITALIC_STYLE,
+} gylph_font_style_t;
+
 /**
  * @struct gylph_metrics_t
  * @brief Metrics for each gylph in the font.
@@ -68,12 +75,48 @@ typedef struct {
 } gylph_font_family_t;
 
 /**
- * NotoSans font family
+ * NotoSans font family 8pt
+ */
+extern const gylph_font_family_t noto_sans_8pt;
+extern const gylph_font_t noto_sans_regular_8pt;
+extern const gylph_font_t noto_sans_bold_8pt;
+extern const gylph_font_t noto_sans_italic_8pt;
+extern const gylph_font_t noto_sans_bold_italic_8pt;
+
+/**
+ * NotoSans font family 10pt
+ */
+extern const gylph_font_family_t noto_sans_10pt;
+extern const gylph_font_t noto_sans_regular_10pt;
+extern const gylph_font_t noto_sans_bold_10pt;
+extern const gylph_font_t noto_sans_italic_10pt;
+extern const gylph_font_t noto_sans_bold_italic_10pt;
+
+/**
+ * NotoSans font family 12pt
  */
 extern const gylph_font_family_t noto_sans_12pt;
 extern const gylph_font_t noto_sans_regular_12pt;
 extern const gylph_font_t noto_sans_bold_12pt;
 extern const gylph_font_t noto_sans_italic_12pt;
 extern const gylph_font_t noto_sans_bold_italic_12pt;
+
+/**
+ * NotoSans font family 14pt
+ */
+extern const gylph_font_family_t noto_sans_14pt;
+extern const gylph_font_t noto_sans_regular_14pt;
+extern const gylph_font_t noto_sans_bold_14pt;
+extern const gylph_font_t noto_sans_italic_14pt;
+extern const gylph_font_t noto_sans_bold_italic_14pt;
+
+/**
+ * NotoSans font family 16pt
+ */
+extern const gylph_font_family_t noto_sans_16pt;
+extern const gylph_font_t noto_sans_regular_16pt;
+extern const gylph_font_t noto_sans_bold_16pt;
+extern const gylph_font_t noto_sans_italic_16pt;
+extern const gylph_font_t noto_sans_bold_italic_16pt;
 
 #endif
