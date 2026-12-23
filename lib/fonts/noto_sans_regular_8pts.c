@@ -147,7 +147,7 @@ static const gylph_metrics_t metrics[] = {
 };
 
 const gylph_font_t noto_sans_regular_8pt = {
-    (uint8_t *)bitmap, (gylph_metrics_t *)metrics, 32, 126, 14,
+    (uint8_t *)bitmap, (gylph_metrics_t *)metrics, 32, 126, 14, 8, 3,
 };
 
 // Bitmap bytes: 508

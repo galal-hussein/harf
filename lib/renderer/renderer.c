@@ -83,7 +83,7 @@ uint16_t text_width(char const *text, const gylph_font_t *font) {
         uint16_t width = 0;
         const char *iter = text;
         while (*iter != '\0') {
-                width += font->metrics[*iter - font->start].width;
+                width += font->metrics[*iter - font->start].advance_x;
                 iter++;
         }
         return width;

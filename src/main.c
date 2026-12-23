@@ -1,6 +1,5 @@
 #include "bus.h"
 #include "esp_err.h"
-#include "fonts.h"
 #include "freertos/idf_additions.h"
 #include "geometry.h"
 #include "renderer.h"
@@ -69,7 +68,7 @@ void app_main(void) {
         const ui_view_t *home_v = ui_views[UI_VIEW_HOME];
         const ui_theme_t *theme = ui_themes[UI_THEME_HARF];
 
-        ui_render_view(renderer, theme, home_v);
+        home_v->event_table.render(home_v, renderer, theme);
 
         uc8253_display(FULL_REFRESH, renderer->fb->pixels,
                        renderer->fb->buffer_size, renderer->fb->pixels,

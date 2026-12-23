@@ -47,12 +47,17 @@ typedef struct {
  * @var gylph_font_t::advance_y
  * Member end contains the vertical distance to decrement the pen position after a glyph has been
  * rendered.
+ * @var gylph_font_t::ascent
+ * Member ascent contains the pixels above the baseline reached by the tallest glyph in the font.
+ * @var gylph_font_t::descent
+ * Member descent contains the pixels below the baseline reached by the lowest glyph in the font.
  */
 typedef struct {
         const uint8_t *bitmap;
         const gylph_metrics_t *metrics;
         uint16_t start, end;
         uint16_t advance_y;
+        uint8_t ascent, descent;
 } gylph_font_t;
 
 /**

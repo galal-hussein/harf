@@ -174,7 +174,7 @@ static const gylph_metrics_t metrics[] = {
 };
 
 const gylph_font_t noto_sans_italic_10pt = {
-    (uint8_t *)bitmap, (gylph_metrics_t *)metrics, 32, 126, 18,
+    (uint8_t *)bitmap, (gylph_metrics_t *)metrics, 32, 126, 18, 10, 4,
 };
 
 // Bitmap bytes: 838

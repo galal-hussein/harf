@@ -1,12 +1,22 @@
 #include "theme.h"
 
-#include "fonts.h"
-
-const ui_theme_t *const ui_themes[UI_THEMES_COUNT] = {
-    [UI_THEME_HARF] = &harf,
-};
-
-const ui_theme_t harf = {
+static const ui_theme_t harf = {
+    .home_style =
+        {
+            .menu_style = MENU_TABLE_STYLE,
+            .menu_items_style =
+                {
+                    .line_spacing = 4,
+                    .line_thickness = 2,
+                    .margins =
+                        {
+                            .top = 40,
+                            .left = 5,
+                        },
+                    .centered = true,
+                    .font = &noto_sans_regular_14pt,
+                },
+        },
     .header_style =
         {
             .margins =
@@ -22,9 +32,9 @@ const ui_theme_t harf = {
                     .top = 20,
                 },
             .line_spacing = 0,
-            .font = &noto_sans_bold_14pt,
+            .font = &noto_sans_bold_16pt,
         },
-    .list_style =
+    .menu_items_style =
         {
             .line_spacing = 2,
             .margins =
@@ -32,16 +42,16 @@ const ui_theme_t harf = {
                     .top = 40,
                     .left = 5,
                 },
-            .centered = true,
+            .centered = false,
             .font = &noto_sans_regular_12pt,
         },
     .button_hints =
         {
             .rounded = false,
-            .fit_screen = false,
+            .fit_screen = true,
             .height = 30,
             .width = 40,
-            .centered = true,
+            .centered = false,
             .font = &noto_sans_regular_10pt,
             .space = 4,
             .margins =
@@ -51,4 +61,8 @@ const ui_theme_t harf = {
                     .bottom = 2,
                 },
         },
+};
+
+const ui_theme_t *const ui_themes[UI_THEMES_COUNT] = {
+    [UI_THEME_HARF] = &harf,
 };

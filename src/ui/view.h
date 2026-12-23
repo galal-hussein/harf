@@ -15,30 +15,21 @@ typedef enum : uint8_t {
         UI_VIEWS_COUNT,
 } ui_view_id;
 
-typedef struct _ui_item ui_item_t;
-typedef struct _ui_view ui_view_t;
+typedef struct _ui_view_t ui_view_t;
+typedef struct _ui_view_event_t ui_view_event_t;
 
-struct _ui_item {
-        const char *name;
-        const ui_view_id target;
+struct _ui_view_event_t {
+        void (*render)(const ui_view_t *view, renderer_t *renderer,
+                       const ui_theme_t *theme);
+        void (*on_enter)(ui_view_t *view, renderer_t *renderer);
 };
 
-struct _ui_view {
-        const char *name;
-        const ui_item_t *ui_items;
-        const uint16_t ui_items_size;
-        bool header_enabled;
-        bool title_enabled;
-        bool button_hints_enabled;
+struct _ui_view_t {
+        const void *components;
+        void *state;
+        const ui_view_event_t event_table;
 };
 
-// views declaration
-extern const ui_view_t home_view;
-extern const ui_view_t settings_view;
-
-extern const ui_view_t *const ui_views[];
-
-void ui_render_view(renderer_t *renderer, const ui_theme_t *theme,
-                    const ui_view_t *view);
+extern const ui_view_t *ui_views[];
 
 #endif

@@ -10,11 +10,17 @@ typedef enum : uint8_t {
         UI_THEMES_COUNT,
 } ui_theme_id;
 
+typedef enum : uint8_t {
+        MENU_TABLE_STYLE,
+        // TODO: ICONS STYLE, BOXES STYLE
+} ui_menu_style;
+
 typedef struct _ui_theme ui_theme_t;
 typedef struct _ui_header_style_t ui_header_style_t;
 typedef struct _ui_title_style_t ui_title_style_t;
-typedef struct _ui_list_style_t ui_list_style_t;
+typedef struct _ui_menu_items_style_t ui_menu_items_style_t;
 typedef struct _ui_button_hints_style_t ui_button_hints_style_t;
+typedef struct _ui_home_style_t ui_home_style_t;
 
 struct _ui_margins {
         uint16_t top, bottom, left, right;
@@ -33,8 +39,9 @@ struct _ui_title_style_t {
         bool centered;
 };
 
-struct _ui_list_style_t {
+struct _ui_menu_items_style_t {
         uint16_t line_spacing;
+        uint16_t line_thickness;
         struct _ui_margins margins;
         const gylph_font_t *font;
         bool centered;
@@ -47,14 +54,19 @@ struct _ui_button_hints_style_t {
         const gylph_font_t *font;
 };
 
-struct _ui_theme {
-        struct _ui_header_style_t header_style;
-        struct _ui_title_style_t title_style;
-        struct _ui_list_style_t list_style;
-        struct _ui_button_hints_style_t button_hints;
+struct _ui_home_style_t {
+        ui_menu_style menu_style;
+        struct _ui_menu_items_style_t menu_items_style;
 };
 
-extern const ui_theme_t harf;
+struct _ui_theme {
+        ui_home_style_t home_style;
+        ui_header_style_t header_style;
+        ui_title_style_t title_style;
+        ui_menu_items_style_t menu_items_style;
+        ui_button_hints_style_t button_hints;
+};
+
 extern const ui_theme_t *const ui_themes[];
 
 #endif
