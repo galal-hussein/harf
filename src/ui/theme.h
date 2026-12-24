@@ -17,6 +17,7 @@ typedef enum : uint8_t {
 
 typedef struct _ui_theme ui_theme_t;
 typedef struct _ui_header_style_t ui_header_style_t;
+typedef struct _ui_footer_style_t ui_footer_style_t;
 typedef struct _ui_title_style_t ui_title_style_t;
 typedef struct _ui_menu_items_style_t ui_menu_items_style_t;
 typedef struct _ui_button_hints_style_t ui_button_hints_style_t;
@@ -27,6 +28,12 @@ struct _ui_margins {
 };
 
 struct _ui_header_style_t {
+        uint16_t line_thickness;
+        struct _ui_margins margins;
+        const gylph_font_t *font;
+};
+
+struct _ui_footer_style_t {
         uint16_t line_thickness;
         struct _ui_margins margins;
         const gylph_font_t *font;
@@ -62,6 +69,7 @@ struct _ui_home_style_t {
 struct _ui_theme {
         ui_home_style_t home_style;
         ui_header_style_t header_style;
+        ui_footer_style_t footer_style;
         ui_title_style_t title_style;
         ui_menu_items_style_t menu_items_style;
         ui_button_hints_style_t button_hints;

@@ -1,5 +1,6 @@
 #include "home.h"
 
+#include "icons/icons.h"
 #include "renderer.h"
 #include "ui.h"
 #include "ui/theme.h"
@@ -49,22 +50,29 @@ static void render(const ui_view_t *view, renderer_t *renderer,
                 return;
         }
 
-        uint16_t x = 0, y = get_display_height(renderer) / 4;
+        uint16_t x = 0, y = 0;
+
+        y = ui_render_header(renderer, theme->header_style, x, y);
+
+        y = ui_render_footer(renderer, theme->footer_style, x, y);
+
+        y = (get_display_height(renderer) / 2) - 50;
+        x = 20;
+
+        draw_bmp(renderer, icons[LOGO_LONG_204x84], x, y, 204, 84);
 
         // displaying the home view along with the current state
-        if (theme->home_style.menu_style == MENU_TABLE_STYLE) {
-                home_components_t *home_components =
-                    (home_components_t *)view->components;
-                if (home_components == nullptr) {
-                        return;
-                }
+        //if (theme->home_style.menu_style == MENU_TABLE_STYLE) {
+        //        home_components_t *home_components =
+        //            (home_components_t *)view->components;
+        //        if (home_components == nullptr) {
+        //                return;
+        //        }
 
-                y = ui_render_menu(renderer, theme->home_style.menu_items_style,
-                                   home_components->ui_menu_items,
-                                   home_components->ui_menu_items_size, x, y);
-        }
-
-        ui_render_button_hints(renderer, theme->button_hints, x, y);
+        //        y = ui_render_menu(renderer, theme->home_style.menu_items_style,
+        //                           home_components->ui_menu_items,
+        //                           home_components->ui_menu_items_size, x, y);
+        //}
 }
 
 static const ui_view_event_t home_event_table = {

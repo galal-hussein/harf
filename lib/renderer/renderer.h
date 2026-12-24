@@ -68,7 +68,15 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y);
  */
 void renderer_free(renderer_t *renderer);
 
+/**
+ * @brief text_width Returns the sum of all the widths of all gylphs included in a certain text.
+ *
+ * @param text The text literal where the width will be calculated.
+ * @param font The font used for calculating each gylph width.
+ *
+ */
 uint16_t text_width(char const *text, const gylph_font_t *font);
+
 /**
  * @brief draw_text Draws a supplied text to the frame buffer at the pen position.
  *
@@ -80,6 +88,19 @@ uint16_t text_width(char const *text, const gylph_font_t *font);
  */
 void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
                const gylph_font_t *font);
+
+/**
+ * @brief draw_bmp Draws a supplied bitmap directly to the framebuffer.
+ *
+ * @param renderer The renderer_t struct pointer.
+ * @param bmp The bitmap to draw.
+ * @param x The X coordinates of the starting point of the draw.
+ * @param y The Y coordinates of the starting point of the draw.
+ * @param w The width of the bmp.
+ * @param h The height of the bmp.
+ */
+void draw_bmp(renderer_t *renderer, const uint8_t *bmp, uint16_t x, uint16_t y,
+              uint8_t w, uint8_t h);
 
 /**
  * @brief render_screen Writes the frame buffer to the screen.

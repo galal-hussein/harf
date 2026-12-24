@@ -21,6 +21,9 @@ struct _ui_menu_item {
 uint16_t ui_render_header(renderer_t *renderer, ui_header_style_t header,
                           uint16_t x, uint16_t y);
 
+uint16_t ui_render_footer(renderer_t *renderer, ui_footer_style_t footer,
+                          uint16_t x, uint16_t y);
+
 uint16_t ui_render_page_title(renderer_t *renderer, ui_title_style_t title,
                               const char *title_text, uint16_t x, uint16_t y);
 

@@ -89,6 +89,22 @@ uint16_t text_width(char const *text, const gylph_font_t *font) {
         return width;
 }
 
+void draw_bmp(renderer_t *renderer, const uint8_t *bmp, uint16_t x, uint16_t y,
+              uint8_t w, uint8_t h) {
+        for (uint8_t row = 0; row < h; row++) {
+                uint16_t n_x = x;
+                for (uint8_t col = 0; col < w; col++) {
+                        uint16_t byte_index = (row * ((w + 7) / 8)) + (col / 8);
+                        uint16_t bit_index = col % 8;
+                        if ((bmp[byte_index] & (0x80 >> bit_index % 8)) == 0) {
+                                fb_set_pixel(renderer->fb, n_x, y);
+                        }
+                        n_x++;
+                }
+                y++;
+        }
+}
+
 void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
                const gylph_font_t *font) {
 

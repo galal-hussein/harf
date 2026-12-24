@@ -19,8 +19,21 @@ static const ui_theme_t harf = {
         },
     .header_style =
         {
+            .line_thickness = 2,
             .margins =
                 {
+                    .left = 10,
+                    .right = 10,
+                    .top = 20,
+                },
+        },
+    .footer_style =
+        {
+            .line_thickness = 2,
+            .margins =
+                {
+                    .left = 10,
+                    .right = 10,
                     .top = 20,
                 },
         },
@@ -58,7 +71,7 @@ static const ui_theme_t harf = {
                 {
                     .left = 2,
                     .right = 2,
-                    .bottom = 2,
+                    .bottom = 30,
                 },
         },
 };

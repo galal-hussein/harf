@@ -31,6 +31,19 @@ uint16_t ui_render_header(renderer_t *renderer, ui_header_style_t header,
         return y + 1;
 }
 
+uint16_t ui_render_footer(renderer_t *renderer, ui_footer_style_t footer,
+                          uint16_t x, uint16_t y) {
+        y = get_display_height(renderer) - footer.margins.top;
+        uint16_t x_left = x + footer.margins.left + 1;
+        uint16_t x_right =
+            get_display_width(renderer) - footer.margins.right - 1;
+        for (uint16_t i = 0; i < footer.line_thickness; i++) {
+                draw_line(renderer, x_left, y, x_right, y);
+                y -= 1;
+        }
+        return y - 1;
+}
+
 uint16_t ui_render_page_title(renderer_t *renderer, ui_title_style_t title,
                               const char *title_text, uint16_t x, uint16_t y) {
         y += title.margins.top + 1;
