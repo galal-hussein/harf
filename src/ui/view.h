@@ -7,10 +7,11 @@
 #include <stdint.h>
 
 typedef enum : uint8_t {
-        UI_VIEW_HOME, // 0
-        UI_VIEW_FILE_BROWSER,
+        UI_VIEW_INTRO, // 0
+        UI_VIEW_HOME,
+        UI_VIEW_READER,
         UI_VIEW_SETTINGS,
-        UI_VIEW_LIBRARY,
+        UI_VIEW_BOOKS,
         UI_VIEW_FILE_TRANSFER,
         UI_VIEWS_COUNT,
 } ui_view_id;

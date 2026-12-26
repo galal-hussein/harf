@@ -64,7 +64,11 @@ void app_main(void) {
 
         renderer_t *renderer = malloc(sizeof(renderer_t));
         renderer->fb = fb;
+        renderer->inverted = false;
 
+        //invert_screen(renderer);
+
+        //const ui_view_t *intro_v = ui_views[UI_VIEW_INTRO];
         const ui_view_t *home_v = ui_views[UI_VIEW_HOME];
         const ui_theme_t *theme = ui_themes[UI_THEME_HARF];
 

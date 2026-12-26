@@ -1,19 +1,36 @@
 #include "theme.h"
 
+#include "fonts.h"
+
 static const ui_theme_t harf = {
+    .intro_style =
+        {
+            .font = &noto_sans_regular_12pt,
+            .footer_style =
+                {
+                    .line_thickness = 2,
+                    .margins =
+                        {
+                            .left = 10,
+                            .right = 10,
+                            .top = 20,
+                        },
+                },
+        },
+
     .home_style =
         {
             .menu_style = MENU_TABLE_STYLE,
             .menu_items_style =
                 {
                     .line_spacing = 4,
-                    .line_thickness = 2,
+                    .word_space = 5,
                     .margins =
                         {
-                            .top = 40,
+                            .top = 10,
                             .left = 5,
                         },
-                    .centered = true,
+                    .alignment = ALIGN_CENTER,
                     .font = &noto_sans_regular_14pt,
                 },
         },
@@ -26,10 +43,11 @@ static const ui_theme_t harf = {
                     .right = 10,
                     .top = 20,
                 },
+            .font = &noto_sans_bold_8pt,
         },
     .footer_style =
         {
-            .line_thickness = 2,
+            .line_thickness = 0,
             .margins =
                 {
                     .left = 10,
@@ -55,22 +73,21 @@ static const ui_theme_t harf = {
                     .top = 40,
                     .left = 5,
                 },
-            .centered = false,
+            .alignment = ALIGN_CENTER,
             .font = &noto_sans_regular_12pt,
         },
     .button_hints =
         {
-            .rounded = false,
+            .type = BAR_BUTTON_HINTS,
             .fit_screen = true,
-            .height = 30,
-            .width = 40,
-            .centered = false,
-            .font = &noto_sans_regular_10pt,
-            .space = 4,
+            .height = 32,
+            .font = &noto_sans_bold_12pt,
+            .word_space = 5,
             .margins =
                 {
-                    .left = 2,
-                    .right = 2,
+                    .left = 5,
+                    .right = 5,
+                    .top = 14,
                     .bottom = 30,
                 },
         },

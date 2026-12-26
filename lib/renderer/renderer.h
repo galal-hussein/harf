@@ -50,16 +50,18 @@ typedef struct {
  */
 typedef struct {
         renderer_fb_t *fb;
+        bool inverted;
 } renderer_t;
 
 /**
  * @brief fb_set_pixel Sets an individual pixel in the framebuffer.
  *
  * @param renderer The renderer_t struct pointer.
+ * @param inverted Set pixel to 0 if true.
  * @param x The X coordinates of the pixel.
  * @param y The Y coordinates of the pixel.
  */
-void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y);
+void fb_set_pixel(renderer_fb_t *fb, bool inverted, uint16_t x, uint16_t y);
 
 /**
  * @brief renderer_free Frees the renderer struct;
@@ -74,6 +76,7 @@ void renderer_free(renderer_t *renderer);
  * @param text The text literal where the width will be calculated.
  * @param font The font used for calculating each gylph width.
  *
+ * @return The text width.
  */
 uint16_t text_width(char const *text, const gylph_font_t *font);
 
@@ -120,6 +123,8 @@ void clear_buffer(renderer_t *renderer);
  * @brief get_display_width Gets the width of the display based on the orientation.
  *
  * @param renderer The renderer_t struct pointer.
+ *
+ * @return The display width.
  */
 uint16_t get_display_width(renderer_t *renderer);
 
@@ -127,7 +132,16 @@ uint16_t get_display_width(renderer_t *renderer);
  * @brief get_display_height Gets the height of the display based on the orientation.
  *
  * @param renderer The renderer_t struct pointer.
+ *
+ * @return The display height.
  */
 uint16_t get_display_height(renderer_t *renderer);
+
+/**
+ * @brief invert_screen Inverts each pixel in the framebuffer.
+ *
+ * @param renderer The renderer_t struct pointer.
+ */
+void invert_screen(renderer_t *renderer);
 
 #endif

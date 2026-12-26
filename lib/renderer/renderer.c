@@ -11,7 +11,7 @@
 
 static constexpr char HARF_LOG_TAG[] = "harf_log_renderer";
 
-void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
+void fb_set_pixel(renderer_fb_t *fb, bool inverted, uint16_t x, uint16_t y) {
         if (fb == nullptr) {
                 ESP_LOGE(HARF_LOG_TAG, "Framebuffer is nil");
                 return;
@@ -45,13 +45,22 @@ void fb_set_pixel(renderer_fb_t *fb, uint16_t x, uint16_t y) {
                 return;
         }
 
-        uint8_t mask = 0x80 >> (rx % 8);
-        fb->pixels[(ry * fb->width / 8) + (rx / 8)] |= mask;
+        uint16_t byte_index = (ry * fb->width / 8) + (rx / 8);
+        uint8_t bit_index = 7 - (rx % 8);
+
+        if (inverted) {
+                fb->pixels[byte_index] &= ~(1 << bit_index);
+        } else {
+
+                fb->pixels[byte_index] |= 1 << bit_index;
+        }
 }
 
-static void draw_gylph(renderer_fb_t *fb, uint16_t x, uint16_t y,
+static void draw_gylph(renderer_t *renderer, uint16_t x, uint16_t y,
                        gylph_metrics_t m, const uint8_t *bitmap) {
-        if (fb == nullptr || bitmap == nullptr) {
+        if (renderer == nullptr || renderer->fb == nullptr ||
+            bitmap == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Framebuffer, or Bitmap is nil");
                 return;
         }
 
@@ -63,7 +72,8 @@ static void draw_gylph(renderer_fb_t *fb, uint16_t x, uint16_t y,
                         uint16_t bit_index = (row * m.width) + col;
                         if (bitmap[m.bitmap_offset + (bit_index / 8)] &
                             (0x80 >> bit_index % 8)) {
-                                fb_set_pixel(fb, bbox_x + col, bbox_y + row);
+                                fb_set_pixel(renderer->fb, renderer->inverted,
+                                             bbox_x + col, bbox_y + row);
                         }
                 }
         }
@@ -97,7 +107,8 @@ void draw_bmp(renderer_t *renderer, const uint8_t *bmp, uint16_t x, uint16_t y,
                         uint16_t byte_index = (row * ((w + 7) / 8)) + (col / 8);
                         uint16_t bit_index = col % 8;
                         if ((bmp[byte_index] & (0x80 >> bit_index % 8)) == 0) {
-                                fb_set_pixel(renderer->fb, n_x, y);
+                                fb_set_pixel(renderer->fb, renderer->inverted,
+                                             n_x, y);
                         }
                         n_x++;
                 }
@@ -110,6 +121,7 @@ void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
 
         uint16_t cursor_x = x;
         if (renderer == nullptr || renderer->fb == nullptr || font == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer, Framebuffer, or Font is nil");
                 return;
         }
 
@@ -117,8 +129,8 @@ void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
         // TODO: check markup language for bold/italic/bold_italic or focus reading
         while (*text != '\0') {
                 uint16_t gylph_m_index = *text - font->start;
-                draw_gylph(renderer->fb, cursor_x, y,
-                           font->metrics[gylph_m_index], font->bitmap);
+                draw_gylph(renderer, cursor_x, y, font->metrics[gylph_m_index],
+                           font->bitmap);
                 cursor_x += font->metrics[gylph_m_index].advance_x;
 
                 // wrapping
@@ -138,6 +150,7 @@ void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
 
 void render_screen(renderer_t *renderer) {
         if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
                 return;
         }
 
@@ -161,6 +174,7 @@ void render_screen(renderer_t *renderer) {
 
 void clear_buffer(renderer_t *renderer) {
         if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
                 return;
         }
 
@@ -170,6 +184,7 @@ void clear_buffer(renderer_t *renderer) {
 
 void renderer_free(renderer_t *renderer) {
         if (renderer == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer is nil");
                 return;
         }
 
@@ -183,6 +198,7 @@ void renderer_free(renderer_t *renderer) {
 
 uint16_t get_display_width(renderer_t *renderer) {
         if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
                 return 0;
         }
         if (renderer->fb->rotation == ROTATION_0 ||
@@ -194,6 +210,7 @@ uint16_t get_display_width(renderer_t *renderer) {
 
 uint16_t get_display_height(renderer_t *renderer) {
         if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
                 return 0;
         }
         if (renderer->fb->rotation == ROTATION_0 ||
@@ -201,4 +218,16 @@ uint16_t get_display_height(renderer_t *renderer) {
                 return renderer->fb->height;
         }
         return renderer->fb->width;
+}
+
+void invert_screen(renderer_t *renderer) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
+                return;
+        }
+
+        for (size_t i = 0; i < renderer->fb->height * renderer->fb->width / 8;
+             i++) {
+                renderer->fb->pixels[i] = ~renderer->fb->pixels[i];
+        }
 }

@@ -30,7 +30,7 @@ void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
                          ") at x (%" PRIu16 ")",
                          y0, y_limit, x0);
                 for (uint16_t i = y0; i <= y_limit; i++) {
-                        fb_set_pixel(renderer->fb, x0, i);
+                        fb_set_pixel(renderer->fb, renderer->inverted, x0, i);
                 }
         } else if (y0 == y1) {
                 if (x1 < x0) {
@@ -44,7 +44,7 @@ void draw_line(renderer_t *renderer, uint16_t x0, uint16_t y0, uint16_t x1,
                          ") at y (%" PRIu16 ")",
                          x0, x_limit, y0);
                 for (uint16_t i = x0; i <= x_limit; i++) {
-                        fb_set_pixel(renderer->fb, i, y0);
+                        fb_set_pixel(renderer->fb, renderer->inverted, i, y0);
                 }
         } else {
                 ESP_LOGV(HARF_LOG_TAG, "only vlines and hlines are supported");
@@ -78,20 +78,28 @@ void draw_circle(renderer_t *renderer, uint16_t cx, uint16_t cy, int16_t r,
                 ddF_x += 2;
                 f += ddF_x;
                 if (cornername & BOTTOM_RIGHT_ARC) {
-                        fb_set_pixel(renderer->fb, cx + x, cy + y);
-                        fb_set_pixel(renderer->fb, cx + y, cy + x);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx + x,
+                                     cy + y);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx + y,
+                                     cy + x);
                 }
                 if (cornername & TOP_RIGHT_ARC) {
-                        fb_set_pixel(renderer->fb, cx + x, cy - y);
-                        fb_set_pixel(renderer->fb, cx + y, cy - x);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx + x,
+                                     cy - y);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx + y,
+                                     cy - x);
                 }
                 if (cornername & BOTTOM_LEFT_ARC) {
-                        fb_set_pixel(renderer->fb, cx - y, cy + x);
-                        fb_set_pixel(renderer->fb, cx - x, cy + y);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx - y,
+                                     cy + x);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx - x,
+                                     cy + y);
                 }
                 if (cornername & TOP_LEFT_ARC) {
-                        fb_set_pixel(renderer->fb, cx - y, cy - x);
-                        fb_set_pixel(renderer->fb, cx - x, cy - y);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx - y,
+                                     cy - x);
+                        fb_set_pixel(renderer->fb, renderer->inverted, cx - x,
+                                     cy - y);
                 }
         }
 }
