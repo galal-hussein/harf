@@ -27,11 +27,23 @@ static const ui_theme_t harf = {
                     .word_space = 5,
                     .margins =
                         {
-                            .top = 10,
+                            .top = 20,
                             .left = 5,
                         },
-                    .alignment = ALIGN_CENTER,
+                    .alignment = ALIGN_LEFT,
                     .font = &noto_sans_regular_14pt,
+                },
+            .read_progress_style =
+                {
+                    .margins =
+                        {
+                            .top = 15,
+                            .left = 10,
+                            .right = 10,
+                        },
+                    .r = 0,
+                    .book_name_font = &noto_sans_bold_14pt,
+                    .title_font = &noto_sans_regular_12pt,
                 },
         },
     .header_style =
@@ -89,6 +101,45 @@ static const ui_theme_t harf = {
                     .right = 5,
                     .top = 14,
                     .bottom = 30,
+                },
+        },
+    .settings_style =
+        {
+            .margins =
+                {
+                    .left = 5,
+                    .right = 5,
+                    .top = 10,
+                    .bottom = 10,
+                },
+            .font = &noto_sans_bold_10pt,
+            .title_style =
+                {
+                    .margins =
+                        {
+
+                            .left = 5,
+                            .right = 5,
+                            .top = 10,
+                            .bottom = 10,
+                        },
+                    .font = &noto_sans_bold_10pt,
+                },
+        },
+    .books_style =
+        {
+            .menu_style = MENU_TABLE_STYLE,
+            .menu_items_style =
+                {
+                    .margins =
+                        {
+                            .left = 10,
+                            .right = 10,
+                            .top = 20,
+                            .bottom = 20,
+                        },
+                    .word_space = 5,
+                    .font = &noto_sans_regular_10pt,
                 },
         },
 };

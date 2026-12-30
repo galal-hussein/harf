@@ -7,6 +7,7 @@
 #include "ui/view.h"
 
 #include <esp_log.h>
+#include <string.h>
 
 #define HOME_VIEW_NAME "home"
 
@@ -52,7 +53,7 @@ static const home_components_t home_components = {
         },
     .hints =
         {
-            [BUTTON_HINT_RESUME] =
+            [HOME_BUTTON_HINT_RESUME] =
                 {
                     .name = BUTTON_HINT_RESUME_NAME,
                     .icon_name = BUTTON_RESUME_16x16,
@@ -60,14 +61,14 @@ static const home_components_t home_components = {
                     .icon_height = 16,
 
                 },
-            [BUTTON_HINT_SELECT] =
+            [HOME_BUTTON_HINT_SELECT] =
                 {
                     .name = BUTTON_HINT_SELECT_NAME,
                     .icon_name = BUTTON_SELECT_16x16,
                     .icon_width = 16,
                     .icon_height = 16,
                 },
-            [BUTTON_HINT_UP_DOWN] =
+            [HOME_BUTTON_HINT_UP_DOWN] =
                 {
                     .name = BUTTON_HINT_UP_DOWN_NAME,
                     .icon_name = BUTTON_UP_DOWN_24x16,
@@ -77,17 +78,31 @@ static const home_components_t home_components = {
         },
 };
 
+// TODO: To be deleted and replaced by main loop state
 static home_state_t home_state = {
-    .selected = MENU_TRANSFER_ITEM,
-    .battery =
+    .selected = MENU_BOOKS_ITEM,
+    // NOTE: Example of state, to be replaced with real battery percentage
+    .overlay =
         {
-            .percentage = 90,
-            .alignment = ALIGN_RIGHT,
+            .battery =
+                {
+                    .percentage = 90,
+                    .alignment = ALIGN_RIGHT,
+                },
+            // NOTE: Example of state, to be replaced with real time
+            .clock =
+                {
+                    .t = 1798209726,
+                    .alignment = ALIGN_LEFT,
+                },
+
         },
-    .clock =
+    // NOTE: Example of state, to be replaced with read stat
+    .read_progress =
         {
-            .t = 1798209726,
-            .alignment = ALIGN_LEFT,
+            .book_name = "Awlad Haritna - Nagib Mahfouz",
+            .total_pages = 567,
+            .current_page = 500,
         },
 };
 
@@ -111,16 +126,22 @@ static void render(const ui_view_t *view, renderer_t *renderer,
         home_components_t *c = (home_components_t *)view->components;
         home_state_t *s = (home_state_t *)view->state;
 
-        ui_render_header(renderer, theme->header_style, s->clock, s->battery);
+        uint16_t y =
+            ui_render_header(renderer, theme->header_style, s->overlay);
 
-        ui_render_footer(renderer, theme->footer_style, s->clock, s->battery);
+        ui_render_footer(renderer, theme->footer_style, s->overlay);
 
-        ui_render_menu(renderer, theme->home_style.menu_items_style, c->menu,
-                       ITEMS_COUNT, s->selected, 0,
-                       get_display_height(renderer) / 2);
+        if (strcmp("", s->read_progress.book_name) != 0) {
+                y = ui_render_read_progress(
+                    renderer, 0, y, s->read_progress,
+                    theme->home_style.read_progress_style);
+        }
+
+        ui_render_menu(renderer, c->menu, HOME_ITEMS_COUNT,
+                       theme->home_style.menu_items_style, s->selected, 0, y);
 
         ui_render_button_hints(renderer, theme->button_hints, c->hints,
-                               BUTTON_HINTS_COUNT, 0, 0);
+                               HOME_BUTTON_HINTS_COUNT, 0, 0);
 }
 
 static const ui_view_event_t home_event_table = {

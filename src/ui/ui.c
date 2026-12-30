@@ -4,11 +4,13 @@
 #include "geometry.h"
 #include "icons.h"
 #include "renderer.h"
+#include "ui/settings.h"
 #include "ui/theme.h"
 
 #include <esp_log.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <sys/types.h>
 
 static constexpr char HARF_LOG_TAG[] = "harf_log_ui";
 
@@ -76,23 +78,24 @@ static void ui_render_battery(renderer_t *renderer, uint16_t x, uint16_t y,
 }
 
 uint16_t ui_render_header(renderer_t *renderer, ui_header_style_t header,
-                          ui_clock_state_t clock, ui_battery_state_t battery) {
+                          ui_overlay_state_t overlay) {
 
         uint16_t y = (header.margins.top + header.font->ascent) / 2;
-        if (clock.t > 0) {
+        if (overlay.clock.t > 0) {
                 uint16_t w = text_width("23:99", header.font);
                 uint16_t time_x = get_horizontal_alignment(
-                    renderer, header.margins, clock.alignment, w);
-                ui_render_time(renderer, time_x, y, clock, header.font);
+                    renderer, header.margins, overlay.clock.alignment, w);
+                ui_render_time(renderer, time_x, y, overlay.clock, header.font);
         }
 
-        if (battery.percentage >= 0) {
+        if (overlay.battery.percentage >= 0) {
                 uint16_t w = text_width("100%", header.font) +
                              21; // 100% + battery icon width + padding
                 uint16_t battery_x = get_horizontal_alignment(
-                    renderer, header.margins, battery.alignment, w);
+                    renderer, header.margins, overlay.battery.alignment, w);
 
-                ui_render_battery(renderer, battery_x, y, battery, header.font);
+                ui_render_battery(renderer, battery_x, y, overlay.battery,
+                                  header.font);
         }
 
         if (renderer == nullptr || renderer->fb == nullptr) {
@@ -111,8 +114,9 @@ uint16_t ui_render_header(renderer_t *renderer, ui_header_style_t header,
         return y + 1;
 }
 
+// TODO: overlay rendering for the battery and clock
 uint16_t ui_render_footer(renderer_t *renderer, ui_footer_style_t footer,
-                          ui_clock_state_t clock, ui_battery_state_t battery) {
+                          ui_overlay_state_t overlay) {
         if (renderer == nullptr || renderer->fb == nullptr) {
                 ESP_LOGE(HARF_LOG_TAG, "renderer or framebuffer is nil");
                 return 0;
@@ -262,9 +266,10 @@ static uint16_t get_menu_maximum_width(ui_menu_items_style_t list_style,
         return max_w;
 }
 
-uint16_t ui_render_menu(renderer_t *renderer, ui_menu_items_style_t list_style,
-                        const ui_menu_item_t *list, const uint16_t list_size,
-                        uint8_t selected, uint16_t x, uint16_t y) {
+uint16_t ui_render_menu(renderer_t *renderer, const ui_menu_item_t *list,
+                        const uint16_t list_size,
+                        ui_menu_items_style_t list_style, uint8_t selected,
+                        uint16_t x, uint16_t y) {
         if (renderer == nullptr || renderer->fb == nullptr) {
                 ESP_LOGE(HARF_LOG_TAG, "renderer or framebuffer is nil");
                 return 0;
@@ -312,8 +317,29 @@ uint16_t ui_render_menu(renderer_t *renderer, ui_menu_items_style_t list_style,
 
                 n_x += item.icon_width + list_style.word_space;
 
+                uint16_t text_w = text_width(item.name, list_style.font);
+
+                uint16_t text_size = ((get_display_width(renderer) - n_x -
+                                       list_style.margins.right) *
+                                      strlen(item.name)) /
+                                     text_w;
+
+                ESP_LOGD(HARF_LOG_TAG,
+                         "text len: %d, text width in pixels: %d, limit: %d",
+                         text_size, text_w,
+                         get_display_width(renderer) - n_x -
+                             list_style.margins.right);
+
+                if (text_w >= get_display_width(renderer) - n_x -
+                                  list_style.margins.right) {
+                        draw_ntext(renderer, n_x, text_y, item.name,
+                                   list_style.font, text_size);
+                } else {
+                        draw_text(renderer, n_x, text_y, item.name,
+                                  list_style.font);
+                }
+
                 // text
-                draw_text(renderer, n_x, text_y, item.name, list_style.font);
 
                 text_y += list_style.font->advance_y;
                 icon_y += list_style.font->advance_y;
@@ -335,4 +361,137 @@ uint16_t ui_render_logo(renderer_t *renderer, uint16_t x, uint16_t y,
         draw_bmp(renderer, icons[logo.name], x, y, logo.width, logo.height);
 
         return y + logo.height + 20;
+}
+
+uint16_t ui_render_read_progress(renderer_t *renderer, uint16_t x, uint16_t y,
+                                 ui_read_progress_t progress,
+                                 ui_read_progress_style_t progress_style) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "renderer or framebuffer is nil");
+                return 0;
+        }
+
+        y += progress_style.margins.top;
+
+        // rectangle box
+        uint16_t l = get_display_width(renderer) - progress_style.margins.left -
+                     progress_style.margins.right;
+        uint16_t h = get_display_height(renderer) / 4;
+
+        x = (get_display_width(renderer) - l) / 2;
+
+        ESP_LOGD(HARF_LOG_TAG, "length: %d, height: %d, x: %d, y: %d", l, h, x,
+                 y);
+
+        if (progress_style.r > 0) {
+                draw_round_rectangle(renderer, x, y, l, h, progress_style.r);
+        } else {
+                draw_rectangle(renderer, x, y, l, h);
+        }
+
+        // porgress stats
+        uint16_t stat_x = x + progress_style.margins.left;
+        uint16_t stat_y = y + progress_style.book_name_font->advance_y;
+
+        draw_text(renderer, stat_x, stat_y, "Now Reading",
+                  progress_style.title_font);
+
+        // book name
+        uint16_t text_w =
+            text_width(progress.book_name, progress_style.book_name_font);
+
+        stat_y += progress_style.book_name_font->advance_y;
+        if (text_w >= l - 2) {
+                uint16_t text_size =
+                    l * (strlen(progress.book_name) - 2) / text_w;
+                draw_ntext(renderer, stat_x, stat_y, progress.book_name,
+                           progress_style.book_name_font, text_size);
+        } else {
+                draw_text(renderer, stat_x, stat_y, progress.book_name,
+                          progress_style.book_name_font);
+        }
+
+        // draw progress bar
+        stat_y += progress_style.book_name_font->advance_y;
+
+        uint16_t p_bar_l =
+            l - progress_style.margins.left - progress_style.margins.right;
+        uint16_t p_bar_h = 10;
+
+        if ((y + h - stat_y) > p_bar_h) {
+                draw_rectangle(renderer, stat_x, stat_y, p_bar_l, p_bar_h);
+
+                uint16_t f_bar_l =
+                    progress.current_page * p_bar_l / progress.total_pages;
+
+                draw_filled_rectangle(renderer, stat_x, stat_y, f_bar_l,
+                                      p_bar_h);
+        }
+
+        return y + h + 1;
+}
+
+uint16_t ui_render_settings_menu(renderer_t *renderer,
+                                 const ui_settings_item_t *settings,
+                                 uint16_t settings_size,
+                                 ui_settings_style_t settings_style,
+                                 ui_settings_item_t *state, uint8_t selected,
+                                 uint16_t x, uint16_t y) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "renderer or framebuffer is nil");
+                return 0;
+        }
+
+        y += settings_style.margins.top + 1;
+
+        bool selected_drawn = false;
+        for (uint8_t i = 0; i < (uint8_t)settings_size; i++) {
+                if (i == selected) {
+                        uint16_t h = settings_style.font->ascent +
+                                     settings_style.font->descent + 1;
+                        draw_filled_rectangle(
+                            renderer, 0, y - settings_style.font->ascent,
+                            get_display_width(renderer) - 1, h);
+                        renderer->inverted = !renderer->inverted;
+                        selected_drawn = true;
+                }
+
+                ui_settings_item_t item = settings[i];
+                ui_settings_item_t s = state[i];
+
+                ESP_LOGD(HARF_LOG_TAG, "x is %d, y is %d, item_name is %s", x,
+                         y, item.name);
+                // text
+                draw_text(renderer, x, y, item.name, settings_style.font);
+
+                char text[32];
+                // check type
+                switch (item.type) {
+                        case SETTINGS_ITEM_CHOICE:
+                                strcpy(text, s.choice);
+                                break;
+                        case SETTINGS_ITEM_TOGGLE:
+                                if (s.toggle) {
+                                        strcpy(text, SETTINGS_ITEM_TOGGLE_ON);
+                                } else {
+                                        strcpy(text, SETTINGS_ITEM_TOGGLE_OFF);
+                                }
+                                break;
+                        case SETTINGS_ITEM_TARGET:
+                                break;
+                }
+                uint16_t text_w = text_width(text, settings_style.font);
+                uint16_t value_x = get_display_width(renderer) - text_w;
+
+                draw_text(renderer, value_x, y, text, settings_style.font);
+
+                y += settings_style.font->advance_y;
+
+                if (selected_drawn) {
+                        renderer->inverted = !renderer->inverted;
+                        selected_drawn = false;
+                }
+        }
+
+        return y;
 }
