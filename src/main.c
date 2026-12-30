@@ -4,6 +4,7 @@
 #include "geometry.h"
 #include "renderer.h"
 #include "uc8253.h"
+#include "ui/settings.h"
 #include "ui/theme.h"
 #include "ui/view.h"
 
@@ -68,11 +69,19 @@ void app_main(void) {
 
         //invert_screen(renderer);
 
-        //const ui_view_t *intro_v = ui_views[UI_VIEW_INTRO];
-        const ui_view_t *home_v = ui_views[UI_VIEW_HOME];
         const ui_theme_t *theme = ui_themes[UI_THEME_HARF];
 
-        home_v->event_table.render(home_v, renderer, theme);
+        //const ui_view_t *intro_v = ui_views[UI_VIEW_INTRO];
+        //intro_v->event_table.render(intro_v, renderer, theme);
+
+        // const ui_view_t *home_v = ui_views[UI_VIEW_HOME];
+        // home_v->event_table.render(home_v, renderer, theme);
+
+        //const ui_view_t *settings_v = ui_views[UI_VIEW_SETTINGS];
+        //settings_v->event_table.render(settings_v, renderer, theme);
+
+        const ui_view_t *books_v = ui_views[UI_VIEW_BOOKS];
+        books_v->event_table.render(books_v, renderer, theme);
 
         uc8253_display(FULL_REFRESH, renderer->fb->pixels,
                        renderer->fb->buffer_size, renderer->fb->pixels,
