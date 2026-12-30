@@ -3,6 +3,7 @@
 
 #include "fonts.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define SPACE_CHAR_CODE 32
@@ -93,6 +94,19 @@ void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
                const gylph_font_t *font);
 
 /**
+ * @brief draw_text Draws a supplied text with size to the frame buffer at the pen position.
+ *
+ * @param renderer The renderer_t struct pointer.
+ * @param text The text that will be drawn.
+ * @param font The gylph font to display.
+ * @param x The X coordinates of the starting point of the text.
+ * @param y The Y coordinates of the starting point of the text.
+ * @param size The size of the text that will be rendered.
+ */
+void draw_ntext(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
+                const gylph_font_t *font, uint16_t size);
+
+/**
  * @brief draw_bmp Draws a supplied bitmap directly to the framebuffer.
  *
  * @param renderer The renderer_t struct pointer.
@@ -136,6 +150,15 @@ uint16_t get_display_width(renderer_t *renderer);
  * @return The display height.
  */
 uint16_t get_display_height(renderer_t *renderer);
+
+/**
+ * @brief get_display_orientation Gets the orientation of the display.
+ *
+ * @param renderer The renderer_t struct pointer.
+ *
+ * @return The display orientation.
+ */
+fb_screen_rotation get_display_orientation(renderer_t *renderer);
 
 /**
  * @brief invert_screen Inverts each pixel in the framebuffer.

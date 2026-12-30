@@ -148,6 +148,22 @@ void draw_text(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
         }
 }
 
+void draw_ntext(renderer_t *renderer, uint16_t x, uint16_t y, char const *text,
+                const gylph_font_t *font, uint16_t size) {
+        if (renderer == nullptr || renderer->fb == nullptr || font == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer, Framebuffer, or Font is nil");
+                return;
+        }
+
+        ESP_LOGD(HARF_LOG_TAG, "drawing text with size %d", size);
+
+        // create new text and send it to the draw_text function
+        char buf[size + 1];
+        strncpy(buf, text, size);
+
+        draw_text(renderer, x, y, buf, font);
+}
+
 void render_screen(renderer_t *renderer) {
         if (renderer == nullptr || renderer->fb == nullptr) {
                 ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
@@ -230,4 +246,13 @@ void invert_screen(renderer_t *renderer) {
              i++) {
                 renderer->fb->pixels[i] = ~renderer->fb->pixels[i];
         }
+}
+
+fb_screen_rotation get_display_orientation(renderer_t *renderer) {
+        if (renderer == nullptr || renderer->fb == nullptr) {
+                ESP_LOGE(HARF_LOG_TAG, "Renderer or Framebuffer is nil");
+                return ROTATION_0;
+        }
+
+        return renderer->fb->rotation;
 }
